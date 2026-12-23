@@ -205,8 +205,9 @@ export const drawCRWideTicket = (
 			ctx.strokeRect(0, 0, w || 0, h || 0);
 		}
 
-		// 票号
-		ctx.fillStyle = '#f89c9c';
+		// 票号（串号）
+		// 純黒白モードでは、感熱ラベルでも潰れないよう純黒で描く
+		ctx.fillStyle = drawParameters.ticketNoBlackWhite ? '#000000' : '#f89c9c';
 		ctx.font = `${resizedFont(8, 'cr_ticketNo')}`;
 		drawText(ctx, drawParameters.ticketNo, offsetScaleX(118, false), offsetScaleY(224, false), resizedScaleX(650), TextAlign.Left, DrawTextMethod.fillText, 1);
 
@@ -243,12 +244,16 @@ export const drawCRWideTicket = (
 				ctx.fillText('售', offsetScaleX(1468), offsetScaleY(210));
 
 				break;
-			case RightUpContentType.Turnstile:
-				// 检票口
+			case RightUpContentType.Turnstile: {
+				// 检票口：退票费订单不显示；检票口为空/未识别时也不显示（连“检票:”都不画）；填写后才补齐
+				const gate = String(drawParameters.turnstile ?? '').trim();
+				if (!gate || drawParameters.info3 === '退票费') break;
 				ctx.fillStyle = 'black';
 				ctx.font = `${resizedFont(6, 'SongTi')}`;
-				drawText(ctx, (drawParameters.isHKWestKowloonStyle ? '檢票口/Gate  ' : '检票:') + drawParameters.turnstile, offsetScaleX(701), offsetScaleY(210), resizedScaleX(900), TextAlign.Right);
+				const gatePrefix = drawParameters.turnstilePrefix ?? (drawParameters.isHKWestKowloonStyle ? '檢票口/Gate  ' : '检票:');
+				drawText(ctx, gatePrefix + gate, offsetScaleX(701), offsetScaleY(210), resizedScaleX(900), TextAlign.Right);
 				break;
+			}
 			case RightUpContentType.International:
 				// 国际联运
 				ctx.fillStyle = 'black';

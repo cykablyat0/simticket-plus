@@ -1,0 +1,138 @@
+{
+  "南京南": {
+    "code": "16804",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "16804": 13
+    },
+    "updatedAt": "2026-12-23T16:16:06.174Z"
+  },
+  "湖州东": {
+    "code": "32029",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "32029": 13
+    },
+    "updatedAt": "2026-12-23T16:16:07.229Z"
+  },
+  "金华": {
+    "code": "32587",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "32587": 13
+    },
+    "updatedAt": "2026-12-23T16:16:07.965Z"
+  },
+  "杭州西": {
+    "code": "66279",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "66279": 13
+    },
+    "updatedAt": "2026-12-23T16:16:08.665Z"
+  },
+  "杭州东": {
+    "code": "90041",
+    "source": "learned",
+    "count": 78,
+    "candidates": {
+      "90041": 78
+    },
+    "updatedAt": "2026-12-23T16:16:12.956Z"
+  },
+  "合肥南": {
+    "code": "19423",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "19423": 13
+    },
+    "updatedAt": "2026-12-23T16:16:13.675Z"
+  },
+  "福州": {
+    "code": "34682",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "34682": 13
+    },
+    "updatedAt": "2026-12-23T16:16:14.421Z"
+  },
+  "郑州东": {
+    "code": "65773",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "65773": 13
+    },
+    "updatedAt": "2026-12-23T16:16:15.106Z"
+  },
+  "珠海": {
+    "code": "65948",
+    "source": "learned",
+    "count": 66,
+    "candidates": {
+      "65942": 1,
+      "65948": 66
+    },
+    "updatedAt": "2026-12-23T16:16:23.845Z"
+  },
+  "明珠": {
+    "code": "65942",
+    "source": "learned",
+    "count": 26,
+    "candidates": {
+      "65942": 26
+    },
+    "updatedAt": "2026-12-23T16:16:22.380Z"
+  },
+  "横琴": {
+    "code": "65976",
+    "source": "learned",
+    "count": 28,
+    "candidates": {
+      "65976": 28
+    },
+    "updatedAt": "2026-12-23T16:16:20.154Z"
+  },
+  "珠海长隆": {
+    "code": "65978",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "65978": 13
+    },
+    "updatedAt": "2026-12-23T16:16:20.897Z"
+  },
+  "珠海机场": {
+    "code": "31384",
+    "source": "learned",
+    "count": 14,
+    "candidates": {
+      "31384": 14
+    },
+    "updatedAt": "2026-12-23T16:16:21.641Z"
+  },
+  "绍兴北": {
+    "code": "33187",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "33187": 13
+    },
+    "updatedAt": "2026-12-23T16:16:24.528Z"
+  },
+  "宁波": {
+    "code": "33284",
+    "source": "learned",
+    "count": 13,
+    "candidates": {
+      "33284": 13
+    },
+    "updatedAt": "2026-12-23T16:16:25.278Z"
+  }
+}

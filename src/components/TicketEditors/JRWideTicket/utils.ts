@@ -83,7 +83,7 @@ export function encodeJRWideTicketParams(p: JRWideTicketDrawParameters): string 
 
 export function decodeJRWideTicketParams(str: string): JRWideTicketDrawParameters {
 	const base64 = str.replace(/-/g, '+').replace(/_/g, '/');
-	const binary = Buffer.from(base64, 'base64').toString('binary'); // browser method: atob(base64);
+	const binary = typeof atob === 'function' ? atob(base64) : Buffer.from(base64, 'base64').toString('binary');
 	const bytes = new Uint8Array([...binary].map((c) => c.charCodeAt(0)));
 	const json = new TextDecoder().decode(bytes);
 	const arr = JSON.parse(json);

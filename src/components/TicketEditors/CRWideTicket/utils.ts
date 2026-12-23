@@ -55,6 +55,7 @@ export function encodeCRWideTicketParams(p: CRWideTicketDrawParameters): string 
 		p.info1to,
 		p.showMessageBorder,
 		p.seatStatus,
+		+p.ticketNoBlackWhite,
 	];
 
 	// JSON → UTF-8 → Base64 (URL safe)
@@ -68,7 +69,7 @@ export function encodeCRWideTicketParams(p: CRWideTicketDrawParameters): string 
 
 export function decodeCRWideTicketParams(str: string): CRWideTicketDrawParameters {
 	const base64 = str.replace(/-/g, '+').replace(/_/g, '/');
-	const binary = Buffer.from(base64, 'base64').toString('binary');
+	const binary = typeof atob === 'function' ? atob(base64) : Buffer.from(base64, 'base64').toString('binary');
 	const bytes = new Uint8Array([...binary].map((c) => c.charCodeAt(0)));
 	const json = new TextDecoder().decode(bytes);
 	const arr = JSON.parse(json);
@@ -124,6 +125,7 @@ export function decodeCRWideTicketParams(str: string): CRWideTicketDrawParameter
 		info1to,
 		showMessageBorder,
 		seatStatus,
+		ticketNoBlackWhite,
 	] = arr;
 	return {
 		background,
@@ -176,6 +178,7 @@ export function decodeCRWideTicketParams(str: string): CRWideTicketDrawParameter
 		info1to,
 		showMessageBorder: !!showMessageBorder,
 		seatStatus,
+		ticketNoBlackWhite: !!ticketNoBlackWhite,
 	} as CRWideTicketDrawParameters;
 }
 

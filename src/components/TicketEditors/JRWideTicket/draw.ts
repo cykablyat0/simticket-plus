@@ -184,8 +184,11 @@ export const drawJRWideTicket = (
 				break;
 		}
 
-		// 水印
+		// 水印（見本スタンプ）
+		// 券番などの文字と重なっても読めるように、薄いスタンプとして描く
 		if (drawParameters.showWatermark) {
+			const prevAlpha = ctx.globalAlpha;
+			ctx.globalAlpha = prevAlpha * 0.42;
 			ctx.fillStyle = '#AF0508';
 			ctx.font = `${resizedFont(10, 'DotFont')}`;
 			drawText(ctx, drawParameters.watermark, offsetScaleX(116, false), offsetScaleY(921, false), resizedScaleX(300), TextAlign.JustifyAround);
@@ -194,6 +197,7 @@ export const drawJRWideTicket = (
 			ctx.lineWidth = resizedScaleX(8);
 			ctx.strokeRect(offsetScaleX(107, false), offsetScaleY(813, false), resizedScaleX(323), resizedScaleY(125));
 			ctx.setLineDash([]);
+			ctx.globalAlpha = prevAlpha;
 		}
 
 		////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -232,7 +236,9 @@ export const drawJRWideTicket = (
 		ctx.font = `${resizedFont(7.4, 'DotFont')}`;
 		const ticketTitleText = printTypeInfo.printingName + '　' + '*'.repeat(getJRPrintingTicketTitleUnchinkasanAsteriskNum(drawParameters.ticketType));
 		const ticketTitleTextEn = printTypeInfo.nameen;
-		const ticketTitleLeft = printTypeInfo.typeset === JRTicketTypesettingtype.Fare ? 460 + JR120TicketOffsetX : 347 + JR120TicketOffsetX + 300 - ticketTitleText.length * 10;
+		const ticketTitleLeft0 = printTypeInfo.typeset === JRTicketTypesettingtype.Fare ? 460 + JR120TicketOffsetX : 347 + JR120TicketOffsetX + 300 - ticketTitleText.length * 10;
+		// 券種名が長い場合に支払方法の枠（x=303 まで）へ食い込まないようにする
+		const ticketTitleLeft = Math.max(ticketTitleLeft0, (printTypeInfo.typeset === JRTicketTypesettingtype.Fare ? 320 : 270) + JR120TicketOffsetX);
 		drawText(ctx, ticketTitleText, offsetScaleX(ticketTitleLeft), offsetScaleY(166), resizedScaleX(900), TextAlign.Left, DrawTextMethod.fillText, 1.6, 0, 0.5);
 		if (drawParameters.doShowEnglish) {
 			ctx.fillStyle = 'black';
@@ -769,7 +775,7 @@ export const drawJRWideTicket = (
 				drawText(
 					ctx,
 					`内訳：乗${drawParameters.price1}・特${drawParameters.price2}`,
-					offsetScaleX(left + 360 + JR120TicketOffsetX),
+					offsetScaleX(left + 385 + JR120TicketOffsetX),
 					offsetScaleY(lineHeights[line]),
 					resizedScaleX(700),
 					TextAlign.Left,

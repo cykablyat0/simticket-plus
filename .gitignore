@@ -41,3 +41,16 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# local dev / test artifacts
+tools/*.png
+tools/sample*.jpg
+tools/.tesscache/
+tools/stations-overpass.json
+
+# 本机调试/下载/导出产物（不提交）
+/tools/
+/output/
+/release/
+/data/dev-server.log
+

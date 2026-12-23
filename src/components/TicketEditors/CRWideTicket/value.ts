@@ -109,8 +109,8 @@ export const CRWideTicketDrawParametersInitialValues: CRWideTicketDrawParameters
 	isHKWestKowloonStyle: false,
 	offsetX: 0,
 	offsetY: 0,
-	showWatermark: true,
-	watermark: '票样',
+	showWatermark: false,
+	watermark: '',
 	ticketNo: getRandomCRTicketNo(),
 	station1: '东京都区内',
 	station2: '北京朝阳',
@@ -121,7 +121,7 @@ export const CRWideTicketDrawParametersInitialValues: CRWideTicketDrawParameters
 	doUseHuaWenXinWei1: false,
 	doUseHuaWenXinWei2: false,
 	routeIdentifier: 'Z1140',
-	date: new Date().toISOString().slice(0, 10),
+	date: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`,
 	time: '11:55',
 	carriage: '04',
 	seat1: '012',
@@ -129,9 +129,9 @@ export const CRWideTicketDrawParametersInitialValues: CRWideTicketDrawParameters
 	seat3: '上铺',
 	seatClass: '新空调硬卧',
 	price: '1540.0',
-	idNumber: '1145141980****1919',
-	passenger: '田浩',
-	doShowPassenger: true,
+	idNumber: '',
+	passenger: '',
+	doShowPassenger: false,
 	soldplace: '稚内',
 	turnstile: 'A13',
 	showSoldPlaceDown: true,
@@ -143,7 +143,7 @@ export const CRWideTicketDrawParametersInitialValues: CRWideTicketDrawParameters
 	doPurchaseMethodHaveCircle: true,
 	noSeat: false,
 	noCarriage: false,
-	info1: '乘车纪念',
+	info1: '限乘当日当次车',
 	info2: '',
 	info3: '',
 	message: `买票请到12306 发货请到95306
@@ -155,6 +155,7 @@ export const CRWideTicketDrawParametersInitialValues: CRWideTicketDrawParameters
 	info1to: '',
 	showMessageBorder: true,
 	seatStatus: '',
+	ticketNoBlackWhite: false,
 };
 export const purchaseMethodList: PurchaseMethod[] = [
 	{ type: PurchaseMethodType.TicketType, title: '孩', desc: 'value.purchaseMethod.list.hai' },
@@ -235,7 +236,7 @@ export const seatType = [
 	'一等/First Class',
 	'二等/Second Class',
 ];
-export const sleepingCarSeatType = ['动卧', '高级动卧', '高级软卧', '软卧', '硬卧', '包厢硬卧', '鸳鸯软卧', '混编硬卧', '混编软卧'];
+export const sleepingCarSeatType = ['动卧', '高级动卧', '高级软卧', '软卧', '硬卧', '包厢硬卧', '鸳鸯软卧', '混编硬卧', '混编软卧', '一等卧', '二等卧', '三等卧'];
 
 export const messageList = [
 	{

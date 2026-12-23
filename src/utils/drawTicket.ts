@@ -2,6 +2,7 @@ import { drawCRWideTicket } from '@/components/TicketEditors/CRWideTicket/draw';
 import { CRTicketBackGround } from '@/components/TicketEditors/CRWideTicket/type';
 import { MAG_TICKET_SIZE, PAPER_TICKET_SIZE } from '@/components/TicketEditors/CRWideTicket/value';
 import { drawJRWideTicket } from '@/components/TicketEditors/JRWideTicket/draw';
+import { drawCRHistoricalTicket } from '@/components/TicketEditors/CRHistoricalTicket/draw';
 import { JR_MARS_120_PAPER_TICKET_SIZE, JR_MARS_PAPER_TICKET_SIZE } from '@/components/TicketEditors/JRWideTicket/value';
 
 export const drawTicket = (

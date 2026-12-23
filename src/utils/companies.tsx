@@ -26,19 +26,15 @@ export const companyList: Company[] = [
 		tickets: [
 			{
 				name: '卡片式客票',
-				disabled: true,
 			},
 			{
 				name: 'II型客票(1984)',
-				disabled: true,
 			},
 			{
 				name: '计算机客票(1996)',
-				disabled: true,
 			},
 			{
 				name: '计算机客票(2000)',
-				disabled: true,
 			},
 			{
 				name: '计算机客票(2010)',

@@ -12,6 +12,8 @@ import { AppContext } from '@/app/app';
 import { useHint } from '@/components/InfrastructureCompo/HintProvider';
 import { UploadTicketModal } from '@/components/Modals/UploadTicketModal';
 import { CopyLinkModal } from '@/components/Modals/CopyLinkModal';
+import { PrintModal } from '@/components/Modals/PrintModal';
+import { printTicket } from '@/utils/printService';
 
 export const getInitialMethods = (w: number, h: number, scaleXWidth: number, scaleYWidth: number, currentSizeScale: number = 1) => {
 	const scaleX = (x: number) => (x / (scaleXWidth * currentSizeScale)) * w;
@@ -73,6 +75,8 @@ export default ({
 	const [showSaveImageModal, setShowSaveImageModal] = useState(false);
 	const [showUploadTicketModal, setShowUploadTicketModal] = useState(false);
 	const [showCopyLinkModal, setShowCopyLinkModal] = useState(false);
+	const [showPrintModal, setShowPrintModal] = useState(false);
+	const [isDirectPrinting, setIsDirectPrinting] = useState(false);
 	const [isFlipSide, setIsFlipSide] = useState(false);
 
 	const { selectedCompanyId, setSelectedCompanyId } = useContext(AppContext);
@@ -172,6 +176,40 @@ export default ({
 					</button>
 					<button
 						className="ticketEditorTemplateToolBarItem flex items-center gap-1"
+						disabled={isDirectPrinting}
+						onClick={async () => {
+							if (isDirectPrinting) return;
+							setIsDirectPrinting(true);
+							hint('top', t('print.printing'), undefined, 1500);
+							try {
+								const result = await printTicket(selectedCompanyId, selectedTicketId, ticketData, {});
+								hint('top', `${t('print.success')} ${result.pageWidthMm?.toFixed(1)} × ${result.pageHeightMm?.toFixed(1)} mm`, 'green', 2500);
+							} catch (e: any) {
+								hint('top', `${t('print.failed')}: ${e?.message ?? e}`, 'red', 4000);
+							} finally {
+								setIsDirectPrinting(false);
+							}
+						}}
+					>
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+							<path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1" />
+							<path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1" />
+						</svg>
+						{t('print.printButton')}
+					</button>
+					<button
+						title={t('print.settings')}
+						className="text-xs rounded-md px-1 py-1 shadow-sm transition"
+						onClick={() => {
+							setShowPrintModal(true);
+						}}
+					>
+						<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+							<path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z" />
+						</svg>
+					</button>
+					<button
+						className="ticketEditorTemplateToolBarItem flex items-center gap-1"
 						onClick={() => {
 							onFlip?.(!isFlipSide);
 							setIsFlipSide((prev) => !prev);
@@ -240,8 +278,7 @@ export default ({
 				</div>
 			</div>
 			<div className={clsx(isMobile ? 'w-[100%]' : 'w-[60%]')}>{form}</div>
-			<SaveImageModal
-				show={showSaveImageModal}
+			<SaveImageModal				show={showSaveImageModal}
 				ticketInfo={{
 					companyId: selectedCompanyId,
 					ticketTypeId: selectedTicketId,
@@ -278,6 +315,18 @@ export default ({
 					setShowCopyLinkModal(false);
 				}}
 				onSubmitButtonClick={() => setShowUploadTicketModal(true)}
+			/>
+			<PrintModal
+				show={showPrintModal}
+				ticketInfo={{
+					companyId: selectedCompanyId,
+					ticketTypeId: selectedTicketId,
+					ticketData: ticketData,
+					id: '',
+				}}
+				onClose={() => {
+					setShowPrintModal(false);
+				}}
 			/>
 		</div>
 	);

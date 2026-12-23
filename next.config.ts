@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
 	//output: 'export',
 	images: { unoptimized: true },
 	basePath: '/simticket',
+	serverExternalPackages: ['pdfjs-dist'],
 	//assetPrefix: '/simticket',
 	eslint: {
 		ignoreDuringBuilds: true,

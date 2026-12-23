@@ -47,6 +47,8 @@ export type CRWideTicketDrawParameters = {
 	doShowPassenger: boolean;
 	soldplace: string;
 	turnstile: string;
+	/** 检票口前缀文字（默认「检票:」；留空则只显示检票口；可改成任意文字） */
+	turnstilePrefix?: string;
 	showSoldPlaceDown: boolean;
 	rightUpContentType: RightUpContentType;
 	serialCode: string;
@@ -67,6 +69,8 @@ export type CRWideTicketDrawParameters = {
 	info1to: string;
 	showMessageBorder: boolean;
 	seatStatus: string;
+	/** 左上角の票号（串号）を純黒（白黒）で描画する */
+	ticketNoBlackWhite: boolean;
 };
 
 export interface PurchaseMethod {

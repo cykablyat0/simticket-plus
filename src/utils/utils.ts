@@ -2,6 +2,8 @@ import { CRTicketBackGround, CRWideTicketDrawParameters } from '@/components/Tic
 import { decodeCRWideTicketParams, encodeCRWideTicketParams } from '@/components/TicketEditors/CRWideTicket/utils';
 import { MAG_TICKET_A4_SIZE, MAG_TICKET_CANVAS_SIZE, MAG_TICKET_SIZE, PAPER_TICKET_A4_SIZE, PAPER_TICKET_CANVAS_SIZE, PAPER_TICKET_SIZE } from '@/components/TicketEditors/CRWideTicket/value';
 import { JRWideTicketDrawParameters } from '@/components/TicketEditors/JRWideTicket/type';
+import { getHistoricalStyle } from '@/components/TicketEditors/CRHistoricalTicket/value';
+import { decodeCRHistoricalParams, encodeCRHistoricalParams } from '@/components/TicketEditors/CRHistoricalTicket/utils';
 import { decodeJRWideTicketParams, encodeJRWideTicketParams } from '@/components/TicketEditors/JRWideTicket/utils';
 import {
 	JR_MARS_120_PAPER_TICKET_A4_SIZE,
@@ -512,6 +514,17 @@ export const get_CanvasOrImageSize_Of_Ticket_By_TicketType = (
 				case 1:
 				case 2:
 				case 3:
+					{
+						const style = getHistoricalStyle(ticketTypeId);
+						switch (sizeType) {
+							case TicketSizeType.CanvasSize:
+								return style.canvas;
+							case TicketSizeType.ImageSize:
+								return [style.mm[0] * 10, style.mm[1] * 10];
+							case TicketSizeType.A4Size:
+								return [style.mm[0] / 210, style.mm[1] / 297];
+						}
+					}
 					break;
 				case 4:
 					if ([CRTicketBackGround.SoftBlue, CRTicketBackGround.SoftRed, CRTicketBackGround.SoftNoneBackground].includes(ticketType.crTicketType || CRTicketBackGround.SoftRed)) {
@@ -597,7 +610,7 @@ export const encodeTicket = (companyId: number, ticketTypeId: number, ticketData
 				case 1:
 				case 2:
 				case 3:
-					break;
+					return encodeCRHistoricalParams(ticketData);
 				case 4:
 					return encodeCRWideTicketParams(ticketData);
 				default:
@@ -647,7 +660,7 @@ export const decodeTicket = (companyId: number, ticketTypeId: number, ticketData
 				case 1:
 				case 2:
 				case 3:
-					break;
+					return decodeCRHistoricalParams(ticketData);
 				case 4:
 					return decodeCRWideTicketParams(ticketData);
 				default:

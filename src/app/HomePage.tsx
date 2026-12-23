@@ -10,6 +10,7 @@ import { useIsMobile } from '@/utils/hooks';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter, useSearchParams } from 'next/navigation';
 import JRWideTicket from '@/components/TicketEditors/JRWideTicket';
+import CRHistoricalTicket from '@/components/TicketEditors/CRHistoricalTicket';
 import { UnderConstruction } from '@/components/TicketEditorCompo/UnderConstruction';
 import { TicketListView } from '@/components/InfrastructureCompo/ticketListView';
 
@@ -124,7 +125,7 @@ export default function HomePage() {
 								case 1:
 								case 2:
 								case 3:
-									return <UnderConstruction />;
+									return <CRHistoricalTicket key={`hist-${selectedTicketId}`} />;
 								case 4:
 									return <CRWideTicket />;
 								default:

@@ -7,6 +7,7 @@ import './index.css';
 import clsx from 'clsx';
 import { DescriptionButton } from '../InfrastructureCompo/DescriptionButton';
 import { useHint } from '../InfrastructureCompo/HintProvider';
+import { useEffect, useState } from 'react';
 
 interface Props {
 	show: boolean;
@@ -19,6 +20,14 @@ interface Props {
 export const CopyLinkModal = ({ show, ticketInfo, ticketId = -1, onClose, onSubmitButtonClick }: Props) => {
 	const { t } = useLocale();
 	const hint = useHint();
+	const [editorLink, setEditorLink] = useState('');
+
+	// window.location is not available during SSR, so the link is generated after mount.
+	useEffect(() => {
+		if (show) {
+			setEditorLink(getTicketURL(ticketInfo.companyId, ticketInfo.ticketTypeId, ticketInfo.ticketData));
+		}
+	}, [show, ticketInfo.companyId, ticketInfo.ticketTypeId, ticketInfo.ticketData]);
 
 	return (
 		<Modal title={t('CopyLinkModal.title')} isOpen={show} onClose={onClose}>
@@ -29,7 +38,7 @@ export const CopyLinkModal = ({ show, ticketInfo, ticketId = -1, onClose, onSubm
 						<button
 							onClick={() => {
 								navigator.clipboard
-									.writeText(getTicketURL(ticketInfo.companyId, ticketInfo.ticketTypeId, ticketInfo.ticketData))
+									.writeText(editorLink)
 									.then(() => hint('top', t('TicketListViewItem.copyLink.hint.success')))
 									.catch((err) => hint('top', t('TicketListViewItem.copyLink.hint.fail'), 'red', 2000));
 							}}
@@ -37,7 +46,7 @@ export const CopyLinkModal = ({ show, ticketInfo, ticketId = -1, onClose, onSubm
 							{t('CopyLinkModal.copy')}
 						</button>
 					</div>
-					<textarea className="bg-gray-200 text-[12px] w-[95%] h-[100px] p-1" readOnly value={getTicketURL(ticketInfo.companyId, ticketInfo.ticketTypeId, ticketInfo.ticketData)} />
+					<textarea className="bg-gray-200 text-[12px] w-[95%] h-[100px] p-1" readOnly value={editorLink} />
 				</label>
 				<label className="flex flex-col">
 					<div className="flex justify-between items-center">

@@ -11,6 +11,7 @@ import { motion } from 'framer-motion';
 import { useIsMobile } from '@/utils/hooks';
 import { UploadTicketModal } from '../Modals/UploadTicketModal';
 import { TicketListViewerModal } from '../Modals/TicketListViewerModal';
+import { BatchWorkbenchModal } from '../Modals/BatchWorkbenchModal';
 
 interface Props {
 	showAddButton?: boolean;
@@ -27,6 +28,7 @@ export const TicketListView = ({ showAddButton = true }: Props) => {
 	const [showUploadTicketModal, setShowUploadTicketModal] = useState(false);
 	const [collapsed, setCollapsed] = useState(false);
 	const [showTicketListViewerModal, setShowTicketListViewerModal] = useState(false);
+	const [showBatchWorkbench, setShowBatchWorkbench] = useState(false);
 	const [selectedTicketForViewer, setSelectedTicketForViewer] = useState<TicketListItemProperty | null>(null);
 
 	const {
@@ -136,6 +138,13 @@ export const TicketListView = ({ showAddButton = true }: Props) => {
 									{isMobile ? t('ticketListView.exportListShort') : t('ticketListView.exportList')}
 								</button>
 								<button
+									className="primary flex items-center"
+									style={{ background: '#7c3aed', borderColor: '#7c3aed' }}
+									onClick={() => setShowBatchWorkbench(true)}
+								>
+									🗂 批量工作台（上传/新建/编辑/预览/打印）
+								</button>
+								<button
 									className="alert"
 									onClick={() => {
 										setTicketListItems([]);
@@ -186,6 +195,7 @@ export const TicketListView = ({ showAddButton = true }: Props) => {
 				}}
 			/>
 			<TicketListViewerModal show={showTicketListViewerModal} ticketInfo={selectedTicketForViewer!} onClose={() => setShowTicketListViewerModal(false)} />
+			<BatchWorkbenchModal show={showBatchWorkbench} onClose={() => setShowBatchWorkbench(false)} />
 		</div>
 	);
 };

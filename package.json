@@ -10,18 +10,21 @@
 	},
 	"dependencies": {
 		"@next/third-parties": "^16.0.0",
+		"@paddlejs-models/ocr": "^1.2.4",
 		"@prisma/client": "^6.19.0",
 		"clsx": "^2.1.1",
 		"formik": "^2.4.9",
 		"motion": "^12.23.19",
 		"mysql2": "^3.15.3",
 		"next": "15.5.3",
+		"pdfjs-dist": "^4.10.38",
 		"pinyin-pro": "^3.27.0",
 		"qrcode": "^1.5.4",
 		"react": "19.1.0",
 		"react-dom": "19.1.0",
 		"react-infinite-scroller": "^1.2.6",
-		"react-spinners": "^0.17.0"
+		"react-spinners": "^0.17.0",
+		"tesseract.js": "^6.0.1"
 	},
 	"devDependencies": {
 		"@eslint/eslintrc": "^3",
