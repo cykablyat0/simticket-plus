@@ -39,6 +39,9 @@ export const companyList: Company[] = [
 			{
 				name: '计算机客票(2010)',
 			},
+			{
+				name: '计算机客票（2027）',
+			},
 		],
 	},
 	{

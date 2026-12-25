@@ -124,7 +124,7 @@ const InlineField = ({
  * 它渲染的是与主界面完全相同的全部编辑选项 + 实时票面预览。
  * 用一个独立的 AppContext/HintProvider 包住，编辑内容通过 onDraft 回写，不影响主编辑器。
  */
-const FullTicketEditor = ({ initialData, onDraft }: { initialData: any; onDraft: (data: any) => void }) => {
+const FullTicketEditor = ({ initialData, ticketTypeId, onDraft }: { initialData: any; ticketTypeId: number; onDraft: (data: any) => void }) => {
 	const [initial] = useState(() => structuredClone(initialData));
 	const value = useMemo(
 		() => ({
@@ -135,13 +135,13 @@ const FullTicketEditor = ({ initialData, onDraft }: { initialData: any; onDraft:
 			copyEditingTicketDataToDrawParameters: true,
 			setCopyEditingTicketDataToDrawParameters: () => {},
 			selectedCompanyId: 0,
-			selectedTicketId: 4,
+			selectedTicketId: ticketTypeId,
 			setSelectedCompanyId: () => {},
 			setSelectedTicketId: () => {},
 			ticketListItems: [],
 			setTicketListItems: () => {},
 		}),
-		[initial, onDraft]
+		[initial, onDraft, ticketTypeId]
 	);
 	return (
 		<AppContext.Provider value={value}>
@@ -245,8 +245,8 @@ export const BatchWorkbenchModal = ({ show, onClose }: Props) => {
 
 	const fullEditItem = ticketListItems.find((it) => it.id === fullEditId) ?? null;
 	const openFullEdit = (it: TicketListItemProperty) => {
-		if (it.companyId !== 0 || it.ticketTypeId !== 4) {
-			setStatus('「全部信息编辑」目前只支持 CR 计算机客票（2010）票面');
+		if (it.companyId !== 0 || (it.ticketTypeId !== 4 && it.ticketTypeId !== 5)) {
+			setStatus('「全部信息编辑」目前只支持 CR 计算机客票（2010 / 2027）票面');
 			return;
 		}
 		draftRef.current = structuredClone(it.ticketData);
@@ -874,7 +874,7 @@ export const BatchWorkbenchModal = ({ show, onClose }: Props) => {
 									取消
 								</button>
 							</div>
-							<FullTicketEditor key={fullEditItem.id} initialData={fullEditItem.ticketData} onDraft={handleDraft} />
+							<FullTicketEditor key={fullEditItem.id} initialData={fullEditItem.ticketData} ticketTypeId={fullEditItem.ticketTypeId} onDraft={handleDraft} />
 						</div>
 					</div>
 				)}

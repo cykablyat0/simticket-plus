@@ -15,6 +15,10 @@ import { DescriptionButton } from '@/components/InfrastructureCompo/DescriptionB
 import {
 	CR_TRAIN_TYPE_ARRAY,
 	CR_TRAIN_TYPES,
+	CR_TRAIN_TYPES_2027,
+	CR_TRAIN_TYPE_ARRAY_2027,
+	CR_TRAIN_TYPE_NAMES_2027,
+	getTrainTypeName2027,
 	CRPresetStations,
 	CRWideTicketDrawParametersInitialValues,
 	info1List,
@@ -40,6 +44,7 @@ import { getAccountingDate, learnTmisFromInvoice, loadTmisOverrides, lookupTmisC
 import { API_PREFIX } from '@/utils/api';
 import { fetchTrainGate, gateShortLabel, pickGateLabel } from '@/utils/trainGate';
 import { normalizeRailwayPrice } from '@/utils/railwayPrice';
+import { isJingjinLocalTrain, JINGJIN_ROUTE_INFO2 } from '@/utils/jingjinLocalTrains';
 import { OcrImportModal } from '@/components/Modals/OcrImportModal';
 import { OcrParseResult, ocrFieldsToDrawParameters, guessPurchaseMethods } from '@/utils/ocrParse';
 
@@ -82,6 +87,11 @@ export default function CRWideTicket() {
 
 	const { editingTicketData, setEditingTicketData } = useContext(AppContext);
 	const { copyEditingTicketDataToDrawParameters, setCopyEditingTicketDataToDrawParameters } = useContext(AppContext);
+	// 2027 版票面（计算机客票（2027），ticketTypeId = 5）
+	const { selectedTicketId } = useContext(AppContext);
+	const is2027 = selectedTicketId === 5;
+	const trainTypeOptions = is2027 ? CR_TRAIN_TYPES_2027 : CR_TRAIN_TYPES;
+	const trainTypeArray = is2027 ? CR_TRAIN_TYPE_ARRAY_2027 : CR_TRAIN_TYPE_ARRAY;
 
 	const getInitialValues = () => {
 		const comParam = searchParams.get('com');
@@ -96,7 +106,7 @@ export default function CRWideTicket() {
 			ticketTypeId = Number(ticketParam);
 		}
 		const ticketDataStr = searchParams.get('data');
-		if (ticketDataStr !== null && ticketDataStr !== '' && companyId === 0 && ticketTypeId === 4) {
+		if (ticketDataStr !== null && ticketDataStr !== '' && companyId === 0 && (ticketTypeId === 4 || ticketTypeId === 5)) {
 			const comParam = searchParams.get('com');
 			const ticketParam = searchParams.get('ticket');
 			let companyId = 0,
@@ -120,6 +130,46 @@ export default function CRWideTicket() {
 	};
 
 	const [drawParameters, setDrawParameters] = useState<CRWideTicketDrawParameters>(copyEditingTicketDataToDrawParameters ? editingTicketData : getInitialValues());
+	// 2027 版自动填入的“上一个值”，只在用户没手动改过时跟随车次更新
+	const autoInfo3Ref = useRef('');
+	const autoRouteRef = useRef('');
+
+	// 2027 版：信息3 按车次编码自动匹配列车类型名称（如 N → 快速列车，X → 新高速动车）
+	// 若用户把信息3 改成「退票费/仅供报销使用」等其它内容，则不再自动覆盖。
+	useEffect(() => {
+		if (!is2027) {
+			autoInfo3Ref.current = '';
+			return;
+		}
+		const name = getTrainTypeName2027(drawParameters.routeIdentifier);
+		const prevAuto = autoInfo3Ref.current;
+		autoInfo3Ref.current = name;
+		setDrawParameters((prev) => {
+			const cur = prev.info3 ?? '';
+			const mayReplace = cur === '' || cur === prevAuto || CR_TRAIN_TYPE_NAMES_2027.includes(cur);
+			if (!mayReplace) return prev;
+			if (name) return cur === name ? prev : { ...prev, info3: name };
+			return prevAuto && cur === prevAuto ? { ...prev, info3: '' } : prev;
+		});
+	}, [is2027, drawParameters.routeIdentifier]);
+
+	// 2027 版：2026-12-28 起只跑京津城际及滨海新区延长线的本线车 → 信息2 自动加注「经由: 京津城际」
+	// 用户手动填写了别的经由线路时保留用户内容；把车次改成非本线车时，只撤回自己自动填的那一条。
+	useEffect(() => {
+		if (!is2027) {
+			autoRouteRef.current = '';
+			return;
+		}
+		const auto = isJingjinLocalTrain(drawParameters.routeIdentifier) ? JINGJIN_ROUTE_INFO2 : '';
+		const prevAuto = autoRouteRef.current;
+		autoRouteRef.current = auto;
+		setDrawParameters((prev) => {
+			const cur = (prev.info2 ?? '').trim();
+			if (cur !== '' && cur !== prevAuto) return prev;
+			if (auto) return cur === auto ? prev : { ...prev, info2: auto };
+			return prevAuto && cur === prevAuto ? { ...prev, info2: '' } : prev;
+		});
+	}, [is2027, drawParameters.routeIdentifier]);
 
 	const [offsetContent, setOffsetContent] = useState([drawParameters.offsetX.toString(), (0 - drawParameters.offsetY).toString()]);
 	const [TMIS, setTMIS] = useState(() => lookupTmisCode(drawParameters.station1) ?? drawParameters.serialCode.slice(0, 5));
@@ -328,7 +378,7 @@ export default function CRWideTicket() {
 			canvasRef.current?.width || canvasSize[0],
 			canvasRef.current?.height || canvasSize[1],
 			ctxRef.current,
-			drawParameters,
+			{ ...drawParameters, ticketVersion2027: is2027 },
 			undefined,
 			isFlipSide,
 			() => {},
@@ -695,7 +745,7 @@ export default function CRWideTicket() {
 							</div>
 						</label>
 						<PrettyInputRadioGroup
-							list={CR_TRAIN_TYPES.map((type) => {
+							list={trainTypeOptions.map((type) => {
 								return {
 									value: type.value,
 									title: (
@@ -707,7 +757,7 @@ export default function CRWideTicket() {
 								};
 							})}
 							value={
-								CR_TRAIN_TYPE_ARRAY.includes(
+								trainTypeArray.includes(
 									drawParameters.routeIdentifier.substring(
 										drawParameters.routeIdentifier.substring(0, 1) === '0' ? 1 : 0,
 										drawParameters.routeIdentifier.substring(0, 1) === '0' ? 2 : 1
@@ -724,7 +774,7 @@ export default function CRWideTicket() {
 									drawParameters.routeIdentifier.substring(0, 1) === '0' ? 1 : 0,
 									drawParameters.routeIdentifier.substring(0, 1) === '0' ? 2 : 1
 								);
-								if (CR_TRAIN_TYPE_ARRAY.includes(routeIdentifierFirstChar)) {
+								if (trainTypeArray.includes(routeIdentifierFirstChar)) {
 									const routeIdentifierNumbersChar = drawParameters.routeIdentifier.substring(
 										drawParameters.routeIdentifier.substring(0, 1) === '0' ? 2 : 1,
 										drawParameters.routeIdentifier.length
@@ -1203,16 +1253,62 @@ export default function CRWideTicket() {
 						<Divider />
 						<label className="ticket-form-label border-t-[#ccc_!important]">
 							{t('editor.cr.jisuanjikepiao2010.purchaseInfo.info2')}
-							<div className="flex gap-3 flex-wrap">
-								<PrettyInputRadioGroup
-									name="info2"
-									list={info2List.map((item) => ({ title: item, value: item }))}
-									value={drawParameters.info2}
-									onChange={(value: string) => {
-										setDrawParameters((prev) => ({ ...prev, info2: value }));
-									}}
-								/>
-							</div>
+							{is2027 ? (
+								<div className="flex flex-col gap-1 w-full">
+									<textarea
+										name="info2"
+										className="border rounded px-2 py-1 text-[12px] w-[460px] max-w-full"
+										rows={3}
+										value={drawParameters.info2}
+										placeholder="经由: 京津城际 京沪高铁 沪宁城际（支持换行；一行放不下会自动折行）"
+										onChange={(e) => setDrawParameters((prev) => ({ ...prev, info2: e.target.value }))}
+									/>
+									<div className="flex flex-wrap gap-2 text-[11px] items-center">
+										<span className="text-gray-500">快捷：</span>
+										<button
+											type="button"
+											className="underline"
+											onClick={() =>
+												setDrawParameters((prev) => {
+													const v = (prev.info2 ?? '').trim();
+													return { ...prev, info2: v ? (v.includes('京津城际') ? v : v + ' ' + JINGJIN_ROUTE_INFO2) : JINGJIN_ROUTE_INFO2 };
+												})
+											}
+										>
+											加注 经由: 京津城际
+										</button>
+										{info2List.map((item) => (
+											<button
+												key={item}
+												type="button"
+												className="underline"
+												onClick={() =>
+													setDrawParameters((prev) => {
+														const v = (prev.info2 ?? '').trim();
+														return { ...prev, info2: v ? (v.includes(item) ? v : v + ' ' + item) : item };
+													})
+												}
+											>
+												{item}
+											</button>
+										))}
+									</div>
+									<span className="text-[11px] text-gray-500">
+										2027：输入京津城际本线车次会自动加注「经由: 京津城际」；换行后从「经由: 」冒号+空格后对齐，信息3 自动下移
+									</span>
+								</div>
+							) : (
+								<div className="flex gap-3 flex-wrap">
+									<PrettyInputRadioGroup
+										name="info2"
+										list={info2List.map((item) => ({ title: item, value: item }))}
+										value={drawParameters.info2}
+										onChange={(value: string) => {
+											setDrawParameters((prev) => ({ ...prev, info2: value }));
+										}}
+									/>
+								</div>
+							)}
 						</label>
 						<Divider />
 						<label className="ticket-form-label border-t-[solid_1px_#ccc]">
@@ -1220,7 +1316,7 @@ export default function CRWideTicket() {
 							<div className="flex gap-3 flex-wrap">
 								<PrettyInputRadioGroup
 									name="info3"
-									list={info3List.map((item) => ({ title: item, value: item }))}
+									list={(is2027 ? [...CR_TRAIN_TYPE_NAMES_2027, ...info3List] : info3List).map((item) => ({ title: item, value: item }))}
 									value={drawParameters.info3}
 									onChange={(value: string) => {
 										setDrawParameters((prev) => ({ ...prev, info3: value }));

@@ -491,12 +491,93 @@ export const drawCRWideTicket = (
 			ctx.fillText(`${drawParameters.seatClass}`, offsetScaleX(1223), offsetScaleY(579), resizedScaleX(398));
 		}
 
-		// 信息1 2
-		ctx.font = resizedFont(5.5, 'SongTi');
-		drawText(ctx, `${drawParameters.info1}${drawParameters.info1.length > 0 ? '  ' : ''}${drawParameters.info2}`, offsetScaleX(140), offsetScaleY(650));
+		// 信息1 2（2027 版：信息2 支持「经由: …」线路名换行；2010 版原样单行）
+		let info3Y = offsetScaleY(734);
+		if (drawParameters.ticketVersion2027) {
+			ctx.font = resizedFont(5.5, 'SongTi');
+			const infoX = offsetScaleX(140);
+			const infoY = offsetScaleY(650);
+			const info1Text = drawParameters.info1 ?? '';
+			if (info1Text) drawText(ctx, info1Text, infoX, infoY);
+			const info2Text = (drawParameters.info2 ?? '').replace(/\r\n?/g, '\n');
+			const info1Width = info1Text ? ctx.measureText(info1Text).width : 0;
+			const gapWidth = info1Text ? ctx.measureText('  ').width : 0;
+			const info2X = infoX + info1Width + gapWidth;
+			// 第一行固定坐标；换行后的线路名从「经由: 」的冒号+空格后对齐
+			const rightLimit = offsetScaleX(1698 - 60);
+			const firstPara = info2Text.split('\n')[0] ?? '';
+			const prefixMatch = firstPara.match(/^\s*经由\s*[:：]\s*/) ?? firstPara.match(/^\s*经由\s+/);
+			const indentWidth = prefixMatch ? ctx.measureText(prefixMatch[0]).width : 0;
+			const contX = info2X + indentWidth;
+			const fontSizePx = (5.5 / 100) * h;
+			const lineStep = fontSizePx * 1.12;
+			const outLines: string[] = [];
+			let currentLine = '';
+			const lineMaxWidth = () => Math.max(1, rightLimit - (outLines.length === 0 ? info2X : contX));
+			const finishLine = () => {
+				outLines.push(currentLine);
+				currentLine = '';
+			};
+			const addToken = (word: string) => {
+				if (currentLine && ctx.measureText(currentLine + ' ' + word).width <= lineMaxWidth()) {
+					currentLine += ' ' + word;
+					return;
+				}
+				if (currentLine) finishLine();
+				if (ctx.measureText(word).width <= lineMaxWidth()) {
+					currentLine = word;
+					return;
+				}
+				// 单个线路名超长：按字符拆到下一行
+				let rest = word;
+				while (rest.length > 0) {
+					let n = 1;
+					while (n < rest.length && ctx.measureText(rest.slice(0, n + 1)).width <= lineMaxWidth()) n++;
+					if (n < rest.length) {
+						currentLine = rest.slice(0, n);
+						finishLine();
+						rest = rest.slice(n);
+					} else {
+						currentLine = rest;
+						break;
+					}
+				}
+			};
+			const paragraphs = info2Text.split('\n');
+			for (let pi = 0; pi < paragraphs.length; pi++) {
+				if (pi > 0 && currentLine) finishLine();
+				let para = paragraphs[pi];
+				if (pi > 0) para = para.replace(/^\s*经由\s*[:：]\s*/, '').replace(/^\s*经由\s+/, '');
+				for (const word of para.split(/\s+/).filter(Boolean)) addToken(word);
+			}
+			if (currentLine) finishLine();
+			// 可用高度有限：默认「信息3」下移不能盖住乘客/说明框；超出的线路名并入最后一行并水平压缩，避免压住其它内容
+			let info3LimitY = offsetScaleY(1050);
+			if (drawParameters.doShowPassenger) info3LimitY = Math.min(info3LimitY, offsetScaleY(734));
+			if (drawParameters.doShowMessage) info3LimitY = Math.min(info3LimitY, offsetScaleY(812));
+			const maxInfoLines = Math.max(1, Math.floor((info3LimitY - infoY) / lineStep));
+			let compressedLast = false;
+			if (outLines.length > maxInfoLines) {
+				const keep = maxInfoLines - 1;
+				const merged = [...outLines.slice(0, keep), outLines.slice(keep).join(' ')];
+				outLines.length = 0;
+				outLines.push(...merged);
+				compressedLast = true;
+			}
+			for (let i = 0; i < outLines.length; i++) {
+				const x = i === 0 ? info2X : contX;
+				const y = infoY + i * lineStep;
+				if (compressedLast && i === outLines.length - 1) drawText(ctx, outLines[i], x, y, Math.max(20, rightLimit - x));
+				else drawText(ctx, outLines[i], x, y);
+			}
+			// 有换行时把信息3 顺延，避免盖住最后一行线路名
+			info3Y = Math.max(info3Y, infoY + Math.max(1, outLines.length) * lineStep);
+		} else {
+			drawText(ctx, `${drawParameters.info1}${drawParameters.info1.length > 0 ? '  ' : ''}${drawParameters.info2}`, offsetScaleX(140), offsetScaleY(650));
+		}
 		// 信息3
 		ctx.font = resizedFont(5.5, 'SongTi');
-		drawText(ctx, `${drawParameters.info3}`, offsetScaleX(140), offsetScaleY(734));
+		drawText(ctx, `${drawParameters.info3}`, offsetScaleX(140), info3Y);
 
 		// 身份证+姓名
 		if (drawParameters.doShowPassenger) {

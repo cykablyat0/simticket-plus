@@ -25,6 +25,52 @@ export const CR_TRAIN_TYPES = [
 
 export const CR_TRAIN_TYPE_ARRAY = CR_TRAIN_TYPES.map((type) => type.value);
 
+/**
+ * 2026-12-28 起（2027 版票面）的车次类型称呼。
+ * 用户指定版本：X 新高速动车 / G 高速动车 / T 特快动车 / K 快速动车 / D 动力集中动车组 /
+ * C 城际动车 / S 市郊动车 / Z 准高速列车 / N 快速列车 / V 普通列车 / Y 旅游列车。
+ * 未提及的 L、A、I、P、Q、W、青、藏 沿用旧称呼；旧版 2010 票面继续使用 CR_TRAIN_TYPES（不变）。
+ */
+export const CR_TRAIN_TYPE_NAME_2027: Record<string, string> = {
+	X: '新高速动车',
+	G: '高速动车',
+	T: '特快动车',
+	K: '快速动车',
+	D: '动力集中动车组',
+	C: '城际动车',
+	S: '市郊动车',
+	Z: '准高速列车',
+	N: '快速列车',
+	V: '普通列车',
+	Y: '旅游列车',
+};
+
+export const CR_TRAIN_TYPES_2027 = [
+	{ value: 'X', desc: CR_TRAIN_TYPE_NAME_2027.X },
+	...CR_TRAIN_TYPES.map((type) => ({ ...type, desc: CR_TRAIN_TYPE_NAME_2027[type.value] ?? type.desc })),
+];
+export const CR_TRAIN_TYPE_ARRAY_2027 = CR_TRAIN_TYPES_2027.map((type) => type.value);
+/** 供 2027 版「信息3」选项/填空使用的列车类型名称（按用户给定顺序） */
+export const CR_TRAIN_TYPE_NAMES_2027 = [
+	'新高速动车',
+	'高速动车',
+	'特快动车',
+	'快速动车',
+	'动力集中动车组',
+	'城际动车',
+	'市郊动车',
+	'准高速列车',
+	'快速列车',
+	'普通列车',
+	'旅游列车',
+];
+/** 车次首字母 → 2027 列车类型名称 */
+export const getTrainTypeName2027 = (routeIdentifier: string): string => {
+	const code = String(routeIdentifier ?? '').trim().replace(/^0+/, '');
+	const letter = code.charAt(0).toUpperCase();
+	return CR_TRAIN_TYPE_NAME_2027[letter] ?? '';
+};
+
 export const PAPER_TICKET_SIZE: [number, number] = [1698, 1162];
 export const MAG_TICKET_SIZE: [number, number] = [1689, 1042];
 export const PAPER_TICKET_CANVAS_SIZE: [number, number] = [322, 220];

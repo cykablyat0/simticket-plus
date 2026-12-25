@@ -41,6 +41,7 @@ export const drawTicket = (
 				case 3:
 					break;
 				case 4:
+				case 5:
 					if (width < 0) {
 						if ([CRTicketBackGround.SoftBlue, CRTicketBackGround.SoftRed, CRTicketBackGround.SoftNoneBackground].includes(ticketData.background || CRTicketBackGround.SoftRed)) {
 							onWidthChanged?.((canvasHeight / PAPER_TICKET_SIZE[1]) * PAPER_TICKET_SIZE[0]);
@@ -59,7 +60,7 @@ export const drawTicket = (
 							height = (canvasWidth / MAG_TICKET_SIZE[0]) * MAG_TICKET_SIZE[1];
 						}
 					}
-					drawCRWideTicket(canvas, width, height, ctx, ticketData, undefined, isFlip, onDone, onBgImageLoadStart, onBgImageLoaded, onFontLoadStart, onFontLoaded);
+					drawCRWideTicket(canvas, width, height, ctx, { ...ticketData, ticketVersion2027: ticketTypeId === 5 }, undefined, isFlip, onDone, onBgImageLoadStart, onBgImageLoaded, onFontLoadStart, onFontLoaded);
 					break;
 				default:
 					break;

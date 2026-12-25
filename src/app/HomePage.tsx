@@ -127,6 +127,7 @@ export default function HomePage() {
 								case 3:
 									return <CRHistoricalTicket key={`hist-${selectedTicketId}`} />;
 								case 4:
+								case 5:
 									return <CRWideTicket />;
 								default:
 									return <UnderConstruction />;

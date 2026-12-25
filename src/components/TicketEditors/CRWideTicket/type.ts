@@ -71,6 +71,8 @@ export type CRWideTicketDrawParameters = {
 	seatStatus: string;
 	/** 左上角の票号（串号）を純黒（白黒）で描画する */
 	ticketNoBlackWhite: boolean;
+	/** true = 计算机客票（2027）票面：信息2 经由线路自动换行、信息3 车次类型映射（仅绘制时使用） */
+	ticketVersion2027?: boolean;
 };
 
 export interface PurchaseMethod {

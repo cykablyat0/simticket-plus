@@ -527,6 +527,7 @@ export const get_CanvasOrImageSize_Of_Ticket_By_TicketType = (
 					}
 					break;
 				case 4:
+				case 5:
 					if ([CRTicketBackGround.SoftBlue, CRTicketBackGround.SoftRed, CRTicketBackGround.SoftNoneBackground].includes(ticketType.crTicketType || CRTicketBackGround.SoftRed)) {
 						switch (sizeType) {
 							case TicketSizeType.CanvasSize:
@@ -612,6 +613,7 @@ export const encodeTicket = (companyId: number, ticketTypeId: number, ticketData
 				case 3:
 					return encodeCRHistoricalParams(ticketData);
 				case 4:
+				case 5:
 					return encodeCRWideTicketParams(ticketData);
 				default:
 					break;
@@ -662,6 +664,7 @@ export const decodeTicket = (companyId: number, ticketTypeId: number, ticketData
 				case 3:
 					return decodeCRHistoricalParams(ticketData);
 				case 4:
+				case 5:
 					return decodeCRWideTicketParams(ticketData);
 				default:
 					break;
