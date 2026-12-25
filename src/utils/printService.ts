@@ -22,6 +22,8 @@ export type PrintOptions = {
 	dither?: boolean;
 	blankBackground?: boolean;
 	blackWhiteTicketNo?: boolean;
+	/** 紙帯の幅（印刷可能幅, mm）。この幅を超える券面は自動回転して印刷する */
+	mediaWidthMm?: number;
 	autoRotate?: boolean;
 	/** 印刷範囲を示す黒枠を描く */
 	frame?: boolean;
@@ -90,7 +92,8 @@ export const printTicket = async (
 	const threshold = options.threshold ?? settings.threshold ?? 150;
 	const copies = options.copies ?? settings.copies ?? 1;
 	const autoRotate = options.autoRotate ?? settings.autoRotate ?? true;
-	const rotate = autoRotate && widthMm > MEDIA_PRINT_WIDTH_MM ? 90 : 0;
+	const mediaWidthMm = options.mediaWidthMm ?? settings.mediaWidthMm ?? MEDIA_PRINT_WIDTH_MM;
+	const rotate = autoRotate && widthMm > mediaWidthMm ? 90 : 0;
 	const pageWidthMm = rotate ? heightMm : widthMm;
 	const pageHeightMm = rotate ? widthMm : heightMm;
 

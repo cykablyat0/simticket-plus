@@ -1,6 +1,7 @@
 import type { OcrFieldKey, OcrLine, OcrParseResult, OcrParsedField } from './ocrParse';
 import { normalizeOcrText, parseOcrText } from './ocrParse';
 import { seatType } from '@/components/TicketEditors/CRWideTicket/value';
+import { normalizeRailwayPrice } from './railwayPrice';
 
 const INVOICE_SEAT_CLASSES = Array.from(
 	new Set([
@@ -186,12 +187,12 @@ export const parseInvoiceText = (rawText: string, lines?: OcrLine[], _imageWidth
 	const priceMatch = flat.match(/票价[:：]?[¥￥]?(-?\d+(?:\.\d{1,2})?)/);
 	let refundFee = '';
 	if (priceMatch) {
-		push('price', priceMatch[1], 0.9);
+		push('price', normalizeRailwayPrice(priceMatch[1]), 0.9);
 	} else {
 		const refund = flat.match(/(?:退票费|差额退票)[:：]?[¥￥]?(\d+(?:\.\d{1,2})?)/);
 		if (refund) {
 			refundFee = refund[1];
-			push('price', refund[1], 0.9);
+			push('price', normalizeRailwayPrice(refund[1]), 0.9);
 			warnings.push(`退票发票：票面没有原票价，票价栏填入退票费 ￥${refund[1]}（信息3=退票费，信息1留空）`);
 		} else {
 			warnings.push('未能识别票价');

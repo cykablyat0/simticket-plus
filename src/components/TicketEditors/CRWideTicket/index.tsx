@@ -39,6 +39,7 @@ import { getRandomCRTicketNo } from './utils';
 import { getAccountingDate, learnTmisFromInvoice, loadTmisOverrides, lookupTmisCode, normalizeStationName } from '@/utils/tmis';
 import { API_PREFIX } from '@/utils/api';
 import { fetchTrainGate, gateShortLabel, pickGateLabel } from '@/utils/trainGate';
+import { normalizeRailwayPrice } from '@/utils/railwayPrice';
 import { OcrImportModal } from '@/components/Modals/OcrImportModal';
 import { OcrParseResult, ocrFieldsToDrawParameters, guessPurchaseMethods } from '@/utils/ocrParse';
 
@@ -373,7 +374,7 @@ export default function CRWideTicket() {
 				typeof drawParameters.date === 'string' && (drawParameters.date.includes('-') || drawParameters.date === '')
 					? drawParameters.date
 					: new Date(drawParameters.date).toISOString().slice(0, 10)
-			} ${drawParameters.time} ${drawParameters.seatClass}车 ${drawParameters.carriage}${drawParameters.seat1}${drawParameters.seat2}号${drawParameters.seat3} ￥${drawParameters.price}元`,
+			} ${drawParameters.time} ${drawParameters.seatClass}车 ${drawParameters.carriage}${drawParameters.seat1}${drawParameters.seat2}号${drawParameters.seat3} ￥${normalizeRailwayPrice(drawParameters.price) || drawParameters.price}元`,
 		}));
 	}, [
 		drawParameters.ticketNo,
@@ -887,7 +888,16 @@ export default function CRWideTicket() {
 					<TitleContainer title={t('editor.common.purchaseInfo.title')} className="flex flex-wrap">
 						<label className="ticket-form-label">
 							{t('editor.common.purchaseInfo.price')} {drawParameters.isHKWestKowloonStyle ? 'HK＄' : '￥'}
-							<input value={drawParameters.price} onChange={(e) => setDrawParameters((prev) => ({ ...prev, price: e.target.value }))} />
+							<input
+								value={drawParameters.price}
+								onChange={(e) => setDrawParameters((prev) => ({ ...prev, price: e.target.value }))}
+								onBlur={() =>
+									setDrawParameters((prev) => {
+										const p = normalizeRailwayPrice(prev.price);
+										return p && p !== prev.price ? { ...prev, price: p } : prev;
+									})
+								}
+							/>
 						</label>
 						<label className="ticket-form-label">
 							{t('editor.common.purchaseInfo.soldPlace')}

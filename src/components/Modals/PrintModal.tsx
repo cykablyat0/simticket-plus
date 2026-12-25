@@ -28,6 +28,8 @@ type PrintSettings = {
 	dither: boolean;
 	blankBackground: boolean;
 	blackWhiteTicketNo: boolean;
+	/** 纸带宽度 / 可打印宽度（mm）；超过该宽度的长版会自动旋转 90° */
+	mediaWidthMm: number;
 	autoRotate: boolean;
 	frame: boolean;
 	padTopMm: number;
@@ -102,6 +104,7 @@ export const PrintModal = ({ show, ticketInfo, onClose }: Props) => {
 	const [dither, setDither] = useState(false);
 	const [blankBackground, setBlankBackground] = useState(true);
 	const [blackWhiteTicketNo, setBlackWhiteTicketNo] = useState(true);
+	const [mediaWidthMm, setMediaWidthMm] = useState(MEDIA_PRINT_WIDTH_MM);
 	const [autoRotate, setAutoRotate] = useState(true);
 	const [frame, setFrame] = useState(false);
 	const [padTopMm, setPadTopMm] = useState(0);
@@ -122,6 +125,7 @@ export const PrintModal = ({ show, ticketInfo, onClose }: Props) => {
 		setDither(saved.current.dither ?? false);
 		setBlankBackground(saved.current.blankBackground ?? true);
 		setBlackWhiteTicketNo(saved.current.blackWhiteTicketNo ?? true);
+		setMediaWidthMm(saved.current.mediaWidthMm ?? MEDIA_PRINT_WIDTH_MM);
 		setAutoRotate(saved.current.autoRotate ?? true);
 		setFrame(saved.current.frame ?? false);
 		setPadTopMm(saved.current.padTopMm ?? 0);
@@ -175,11 +179,11 @@ export const PrintModal = ({ show, ticketInfo, onClose }: Props) => {
 		return data;
 	}, [ticketData, backgroundOverride, blackWhiteTicketNo, isJR]);
 
-	// 用紙幅を超える長辺は 90° 回転して印刷する
-	const rotate = useMemo(() => (autoRotate && widthMm > MEDIA_PRINT_WIDTH_MM ? 90 : 0), [autoRotate, widthMm]);
+	// 用紙幅を超える長辺は 90° 回転して印刷する（紙帯の幅は設定で変更可能）
+	const rotate = useMemo(() => (autoRotate && widthMm > mediaWidthMm ? 90 : 0), [autoRotate, widthMm, mediaWidthMm]);
 	const pageWidthMm = rotate ? heightMm : widthMm;
 	const pageHeightMm = rotate ? widthMm : heightMm;
-	const mediaOverflow = pageWidthMm > MEDIA_PRINT_WIDTH_MM + 0.05;
+	const mediaOverflow = pageWidthMm > mediaWidthMm + 0.05;
 
 	// プレビュー（実際に印刷される向き）
 	useEffect(() => {
@@ -253,7 +257,7 @@ export const PrintModal = ({ show, ticketInfo, onClose }: Props) => {
 			}
 			const imageDataUrl = canvas.toDataURL('image/png');
 
-			saveSettings({ printerName, preset, dpi, threshold, copies, dither, blankBackground, blackWhiteTicketNo, autoRotate, frame, padTopMm, padBottomMm });
+			saveSettings({ printerName, preset, dpi, threshold, copies, dither, blankBackground, blackWhiteTicketNo, mediaWidthMm, autoRotate, frame, padTopMm, padBottomMm });
 
 			const response = await fetch(`${API_PREFIX}/api/print`, {
 				method: 'POST',
@@ -364,6 +368,23 @@ export const PrintModal = ({ show, ticketInfo, onClose }: Props) => {
 							<span>mm</span>
 						</div>
 						<span className="text-gray-500 text-[12px]">{t('print.mediaWidthHint')}</span>
+					</label>
+
+					<label className="flex flex-col gap-1">
+						<span className="font-semibold">{t('print.mediaWidth')}</span>
+						<div className="flex items-center gap-2">
+							<input
+								type="number"
+								min={10}
+								max={300}
+								step="0.5"
+								value={mediaWidthMm}
+								onChange={(e) => setMediaWidthMm(Number(e.target.value))}
+								style={{ width: 78 }}
+							/>
+							<span>mm</span>
+						</div>
+						<span className="text-gray-500 text-[12px]">{t('print.mediaWidthSettingHint')}</span>
 					</label>
 
 					<label className="flex flex-col gap-1">

@@ -1,6 +1,7 @@
 import { CRWideTicketDrawParameters } from '@/components/TicketEditors/CRWideTicket/type';
 import { seatType, sleepingCarSeatType } from '@/components/TicketEditors/CRWideTicket/value';
 import { purchaseCertTypeList } from '@/components/TicketEditors/CRWideTicket/value';
+import { normalizeRailwayPrice } from './railwayPrice';
 
 export type OcrFieldKey =
 	| 'station1'
@@ -363,14 +364,14 @@ export const parseOcrText = (rawText: string, ocrLines?: OcrLine[], imageWidth?:
 	const priceMatches = [...text.matchAll(/[¥￥Y¤]\s*(\d{1,5}(?:\.\d{1,2})?)/g)].map((m) => m[1]);
 	if (priceMatches.length > 0) {
 		// 合計金額らしいもの（最初のもの）
-		push('price', priceMatches[0], 0.8);
+		push('price', normalizeRailwayPrice(priceMatches[0]), 0.8);
 	} else {
 		const priceLine = text.match(/(?:票价|金额|合计)[:：\s]*(\d{1,5}(?:\.\d{1,2})?)/);
-		if (priceLine) push('price', priceLine[1], 0.6);
+		if (priceLine) push('price', normalizeRailwayPrice(priceLine[1]), 0.6);
 		else {
 			// 「54.5」のように金額記号が落ちて単独行になることがある
 			const standalone = text.match(/^\s*(\d{1,5}\.\d{1,2})\s*$/m);
-			if (standalone) push('price', standalone[1], 0.5);
+			if (standalone) push('price', normalizeRailwayPrice(standalone[1]), 0.5);
 		}
 	}
 

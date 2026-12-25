@@ -16,6 +16,7 @@ import { buildSerialCode, getAccountingDate, learnTmisFromInvoice, lookupTmisCod
 import { API_PREFIX } from '@/utils/api';
 import { sleepingCarSeatType } from '@/components/TicketEditors/CRWideTicket/value';
 import { fetchTrainGate, pickGateLabel } from '@/utils/trainGate';
+import { normalizeRailwayPrice } from '@/utils/railwayPrice';
 
 const toEnglish = (name: string) => {
 	if (!name) return '';
@@ -96,12 +97,14 @@ const InlineField = ({
 	onChange,
 	width = 70,
 	placeholder,
+	onBlur,
 }: {
 	label: string;
 	value: any;
 	onChange: (v: string) => void;
 	width?: number;
 	placeholder?: string;
+	onBlur?: () => void;
 }) => (
 	<label className="flex flex-col text-[11px] text-gray-500 gap-[1px]">
 		{label}
@@ -111,6 +114,7 @@ const InlineField = ({
 			value={value ?? ''}
 			placeholder={placeholder}
 			onChange={(e) => onChange(e.target.value)}
+			onBlur={onBlur}
 		/>
 	</label>
 );
@@ -196,6 +200,7 @@ export const BatchWorkbenchModal = ({ show, onClose }: Props) => {
 	const [printers, setPrinters] = useState<PrinterInfo[]>([]);
 	const [printerName, setPrinterName] = useState('');
 	const [dpi, setDpi] = useState('305');
+	const [mediaWidth, setMediaWidth] = useState('104');
 	const [threshold, setThreshold] = useState('150');
 	const [copies, setCopies] = useState('1');
 	const [blankBg, setBlankBg] = useState(true);
@@ -219,6 +224,7 @@ export const BatchWorkbenchModal = ({ show, onClose }: Props) => {
 		});
 		const saved = loadPrintSettings();
 		if (typeof saved.dpi === 'number') setDpi(String(saved.dpi));
+		if (typeof saved.mediaWidthMm === 'number') setMediaWidth(String(saved.mediaWidthMm));
 		if (typeof saved.threshold === 'number') setThreshold(String(saved.threshold));
 		if (typeof saved.copies === 'number') setCopies(String(saved.copies));
 		if (typeof saved.blankBackground === 'boolean') setBlankBg(saved.blankBackground);
@@ -524,7 +530,7 @@ export const BatchWorkbenchModal = ({ show, onClose }: Props) => {
 		const edits: any = {};
 		for (const k of BULK_KEYS) {
 			const v = bulk[k].trim();
-			if (v) edits[k] = v;
+			if (v) edits[k] = k === 'price' ? normalizeRailwayPrice(v) || v : v;
 		}
 		if (Object.keys(edits).length === 0) {
 			setStatus('请先填写至少一个要批量修改的字段');
@@ -581,6 +587,7 @@ export const BatchWorkbenchModal = ({ show, onClose }: Props) => {
 				? {
 						printerName: printerName || undefined,
 						dpi: Math.max(72, Number(dpi) || 305),
+						mediaWidthMm: Math.max(1, Number(mediaWidth) || 104),
 						threshold: Math.max(0, Number(threshold) || 150),
 						copies: Math.max(1, Math.floor(Number(copies) || 1)),
 						blankBackground: blankBg,
@@ -715,7 +722,16 @@ export const BatchWorkbenchModal = ({ show, onClose }: Props) => {
 												<InlineField label="座位号" value={d?.seat1} width={46} onChange={(v) => updateTicketBasics(it.id, 'seat1', v)} />
 												<InlineField label="座位字母" value={d?.seat2} width={36} onChange={(v) => updateTicketBasics(it.id, 'seat2', v)} />
 												<InlineField label="铺位" value={d?.seat3} width={46} onChange={(v) => updateTicketBasics(it.id, 'seat3', v)} />
-												<InlineField label="票价" value={d?.price} width={56} onChange={(v) => updateTicketBasics(it.id, 'price', v)} />
+												<InlineField
+													label="票价"
+													value={d?.price}
+													width={56}
+													onChange={(v) => updateTicketBasics(it.id, 'price', v)}
+													onBlur={() => {
+														const p = normalizeRailwayPrice(d?.price);
+														if (p && p !== d?.price) updateTicketBasics(it.id, 'price', p);
+													}}
+												/>
 												<InlineField label="票号" value={d?.ticketNo} width={86} onChange={(v) => updateTicketBasics(it.id, 'ticketNo', v)} />
 												<InlineField label="发售站" value={d?.soldplace} width={70} onChange={(v) => updateTicketBasics(it.id, 'soldplace', v)} />
 												<InlineField label="检票口" value={d?.turnstile} width={92} placeholder="未识别到 / 手填" onChange={(v) => updateTicketField(it.id, { turnstile: v })} />
@@ -787,6 +803,10 @@ export const BatchWorkbenchModal = ({ show, onClose }: Props) => {
 							<input className="menu-input w-[70px]" value={dpi} onChange={(e) => setDpi(e.target.value)} />
 						</label>
 						<label className="flex flex-col">
+							纸带宽度 mm
+							<input className="menu-input w-[70px]" value={mediaWidth} onChange={(e) => setMediaWidth(e.target.value)} title="可打印宽度；超过这个宽度的票面会自动旋转 90°" />
+						</label>
+						<label className="flex flex-col">
 							黑白阈值
 							<input className="menu-input w-[70px]" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
 						</label>
@@ -823,7 +843,7 @@ export const BatchWorkbenchModal = ({ show, onClose }: Props) => {
 						</button>
 					</div>
 					<div className="text-[11px] text-gray-500 mt-1">
-						每张票尺寸沿用自身标准尺寸（软纸 90×60 / 磁票 85.6×54 / JR 85×57.5 等）；「统一格式」统一的是 DPI、阈值、份数、背景、黑框、留白和打印机。份数对每张票生效。
+						每张票尺寸沿用自身标准尺寸（软纸 90×60 / 磁票 85.6×54 / JR 85×57.5 等）；纸带宽度是实际可打印宽度（默认 104mm），票面宽度超过它且勾选「超宽自动旋转」时会旋转 90°（如 120mm JR 券在 104mm 纸带上自动旋转）；「统一格式」统一的是 DPI、纸带宽度、阈值、份数、背景、黑框、留白和打印机。份数对每张票生效。
 					</div>
 				</section>
 

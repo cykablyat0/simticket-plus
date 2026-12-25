@@ -1,4 +1,5 @@
 import { drawQRCode, drawText, DrawTextMethod, fontsLoader, TextAlign } from '@/utils/utils';
+import { normalizeRailwayPrice } from '@/utils/railwayPrice';
 import { CRTicketBackGround, CRWideTicketDrawParameters, RightUpContentType } from './type';
 import { CRTicketFlipSideText, CRWideTicketDrawParametersInitialValues, MAG_TICKET_CANVAS_SIZE, MAG_TICKET_SIZE, PAPER_TICKET_CANVAS_SIZE, PAPER_TICKET_SIZE } from './value';
 import cr_red from '../../../assets/tickets/cr_red.png';
@@ -432,20 +433,21 @@ export const drawCRWideTicket = (
 			}
 		}
 
-		// 价格
+		// 价格（铁路票价只精确到角 → 统一显示 1 位小数）
+		const displayPrice = normalizeRailwayPrice(drawParameters.price) || drawParameters.price;
 		if (!drawParameters.isHKWestKowloonStyle) {
 			ctx.font = resizedFont(4, 'SongTi', true);
-			ctx.fillText(`元`, offsetScaleX(220 + (`￥${drawParameters.price}`.length > 9 ? 9 : `￥${drawParameters.price}`.length) * 30), offsetScaleY(561));
+			ctx.fillText(`元`, offsetScaleX(220 + (`￥${displayPrice}`.length > 9 ? 9 : `￥${displayPrice}`.length) * 30), offsetScaleY(561));
 
 			ctx.font = resizedFont(5.5, 'SongTi');
 			drawText(ctx, `￥`, offsetScaleX(145), offsetScaleY(566), resizedScaleX(100), TextAlign.Left, DrawTextMethod.fillText, 0, 1, 1, 1);
 			ctx.font = resizedFont(6.5, 'HeiTi');
-			ctx.fillText(`${drawParameters.price}`, offsetScaleX(203), offsetScaleY(568), resizedScaleX(300));
+			ctx.fillText(`${displayPrice}`, offsetScaleX(203), offsetScaleY(568), resizedScaleX(300));
 		} else {
 			ctx.font = resizedFont(5.5, 'SongTi', true);
 			ctx.fillText(`HK$`, offsetScaleX(148), offsetScaleY(568), resizedScaleX(100));
 			ctx.font = resizedFont(6.5, 'HeiTi');
-			ctx.fillText(`${drawParameters.price}`, offsetScaleX(253), offsetScaleY(568), resizedScaleX(300));
+			ctx.fillText(`${displayPrice}`, offsetScaleX(253), offsetScaleY(568), resizedScaleX(300));
 		}
 
 		// 购票方式

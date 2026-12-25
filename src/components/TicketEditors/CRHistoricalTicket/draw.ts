@@ -1,6 +1,7 @@
 import { drawQRCode } from '@/utils/utils';
 import { CRHistoricalDrawParameters } from './type';
 import { getHistoricalStyle } from './value';
+import { normalizeRailwayPrice } from '@/utils/railwayPrice';
 
 const FONT_FAMILIES: Record<string, string> = {
 	宋体: '"SimSun", "Songti SC", serif',
@@ -102,7 +103,7 @@ export const drawCRHistoricalTicket = (canvas: HTMLCanvasElement | null, width: 
 		ctx.stroke();
 
 		text(p.seatClass, 30, 206, 26, { bold: true, family: '"SimHei", sans-serif' });
-		text(`${p.price} 元`, 30, 246, 24, { family: '"SimHei", sans-serif' });
+		text(`${normalizeRailwayPrice(p.price) || p.price} 元`, 30, 246, 24, { family: '"SimHei", sans-serif' });
 		text(`车次 ${p.routeIdentifier}`, 285, 206, 22, { align: 'center', family: '"SimHei", sans-serif' });
 		text(p.date || '', 540, 206, 20, { align: 'right', family: '"SimHei", sans-serif' });
 		text(p.message, 540, 246, 15, { align: 'right', color: '#5b4a32' });
@@ -146,7 +147,7 @@ export const drawCRHistoricalTicket = (canvas: HTMLCanvasElement | null, width: 
 			['日期', formatDate(p.date)],
 			['时间', p.time],
 			['席别', p.seatClass],
-			['票价', `${p.price} 元`],
+			['票价', `${normalizeRailwayPrice(p.price) || p.price} 元`],
 		];
 		rows.forEach(([label, value], i) => {
 			const y = 290 + i * 44;
@@ -203,7 +204,7 @@ export const drawCRHistoricalTicket = (canvas: HTMLCanvasElement | null, width: 
 
 		text(`${p.seatClass}`, 80, 350, 28, { family: '"SimHei", sans-serif', bold: true });
 		text(`${p.carriage ? p.carriage + '车 ' : ''}${p.seat1}${p.seat2 ? p.seat2 : ''}${p.seat3 ? p.seat3 : ''}号`, 300, 350, 26, { family: '"SimHei", sans-serif' });
-		text(`票价 ￥${p.price}`, 820, 350, 28, { align: 'right', family: '"SimHei", sans-serif', bold: true });
+		text(`票价 ￥${normalizeRailwayPrice(p.price) || p.price}`, 820, 350, 28, { align: 'right', family: '"SimHei", sans-serif', bold: true });
 
 		text(`乘车人 ${p.passenger}`, 80, 400, 22, { family: '"SimHei", sans-serif' });
 		text(p.idNumber, 360, 400, 20, { family: '"Courier New", monospace' });
@@ -251,7 +252,7 @@ export const drawCRHistoricalTicket = (canvas: HTMLCanvasElement | null, width: 
 
 		text(p.seatClass, 60, 340, 28, { family: '"SimHei", sans-serif', bold: true });
 		text(`${p.carriage ? p.carriage + '车 ' : ''}${p.seat1}${p.seat2 ? p.seat2 : ''}${p.seat3 ? p.seat3 : ''}号`, 300, 340, 26, { family: '"SimHei", sans-serif' });
-		text(`￥${p.price}`, 700, 340, 30, { align: 'right', family: '"SimHei", sans-serif', bold: true, color: '#b3121b' });
+		text(`￥${normalizeRailwayPrice(p.price) || p.price}`, 700, 340, 30, { align: 'right', family: '"SimHei", sans-serif', bold: true, color: '#b3121b' });
 
 		text(`乘车人 ${p.passenger}`, 60, 394, 22, { family: '"SimHei", sans-serif' });
 		text(p.idNumber, 300, 394, 20, { family: '"Courier New", monospace' });

@@ -67,11 +67,13 @@
 		"success": "已发送打印任务",
 		"failed": "打印失败",
 		"pageSize": "实际打印尺寸",
-		"mediaWidthHint": "纸卷 110mm / 可打印宽度 104mm；超过 104mm 的长版会自动旋转 90°",
+		"mediaWidthHint": "默认纸带可打印宽度 104mm（BTP-3300E）；可在下方「纸带宽度」按实际纸带修改",
+		"mediaWidth": "纸带宽度（可打印宽度）",
+		"mediaWidthSettingHint": "按纸带的实际可打印宽度填写（如 104mm / 110mm）；超过此宽度的长版会自动旋转 90°",
 		"autoRotate": "超宽时自动旋转 90°",
 		"rotateHint": "此券面将旋转 90° 打印（长边沿走纸方向）",
 		"rotated": "已旋转",
-		"mediaOverflow": "旋转后宽度仍超过 104mm，请选择较小的尺寸或关闭自动旋转后调整。",		"preset": {
+		"mediaOverflow": "旋转后宽度仍超过当前纸带宽度，请调小票面尺寸、增大纸带宽度，或关闭自动旋转。",		"preset": {
 			"mag": "蓝票（磁介质）85.6 × 54 mm",
 			"paper": "红票（软纸）90 × 60 mm",
 			"jr": "JR 券 85 × 57 mm",
